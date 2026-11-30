@@ -22,6 +22,16 @@ void GameState::LoadSprites()
 	spriteCity = Play::GetSpriteId("city");
 	spriteBase = Play::GetSpriteId("missile_base");
 	spriteRubble = Play::GetSpriteId("rubble");
+
+	// Top centre of the base sprite from origin
+	baseLaunchOffset = Play::Vector2D(0.0f, 0.0f);
+	if (spriteBase >= 0)
+	{
+		Play::Point2D origin = Play::GetSpriteOrigin(spriteBase);
+		float width = (float)Play::GetSpriteWidth(spriteBase);
+		float height = (float)Play::GetSpriteHeight(spriteBase);
+		baseLaunchOffset = Play::Vector2D(width / 2.0f - origin.x, height - origin.y);
+	}
 }
 
 void GameState::NewGame()
@@ -178,8 +188,8 @@ void GameState::RemoveExplosion(size_t index)
 
 void GameState::FireFromClosestBase(const Play::Point2D& target)
 {
-	// Can't fire into the ground and guarantees player missiles always travel upwards
-	if (target.y <= GROUND_LEVEL) return;
+	// Can't fire below the launch height and keeps player missiles always travelling upwards
+	if (target.y <= GROUND_LEVEL + baseLaunchOffset.y) return;
 
 	// Find closest alive base with missiles
 	int bestIndex = -1;
@@ -197,7 +207,7 @@ void GameState::FireFromClosestBase(const Play::Point2D& target)
 	}
 	if (bestIndex == -1) return;
 
-	SpawnMissile(base_pos[bestIndex], target, BASE_MISSILE_SPEED, Play::cBlue);
+	SpawnMissile(base_pos[bestIndex] + baseLaunchOffset, target, BASE_MISSILE_SPEED, Play::cBlue);
 	base_missileCount[bestIndex] -= 1;
 }
 

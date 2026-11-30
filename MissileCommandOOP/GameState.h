@@ -42,6 +42,9 @@ private:
 	std::vector<bool> base_alive;
 	std::vector<int> base_health;
 
+	// Missile launch offset
+	Play::Vector2D baseLaunchOffset;
+
 	// Cached sprite ids
 	int spriteCity;
 	int spriteBase;
