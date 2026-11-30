@@ -24,13 +24,14 @@ bool MainGameUpdate(float elapsedTime)
 {
 	Play::ClearDrawingBuffer(Play::cBlack);
 
-	state.Update(elapsedTime);
+	state.Update(elapsedTime); // logic
+	state.Draw();              // drawing
 
 	Play::PresentDrawingBuffer();
 	return Play::KeyDown(KEY_ESCAPE);
 }
 
-// Gets called once when the player quits the game 
+// Gets called once when the player quits the game
 int MainGameExit(void)
 {
 	Play::DestroyManager();

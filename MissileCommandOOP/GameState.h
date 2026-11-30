@@ -12,9 +12,10 @@ public:
 	void NewGame();
 	void ClearGame();
 	void Update(float elapsedTime);
+	void Draw() const;              
 
 private:
-	// Missiles
+	// Missiles (hostile and player are using same layout)
 	std::vector<Play::Point2D> missile_origin;
 	std::vector<Play::Point2D> missile_target;
 	std::vector<Play::Point2D> missile_pos;
@@ -25,23 +26,28 @@ private:
 	// Explosions
 	std::vector<Play::Point2D> explosion_pos;
 	std::vector<float> explosion_radius; // current visual radius
-	std::vector<float> explosion_life; // remaining life
+	std::vector<float> explosion_life;   // remaining life
+
+	// Blasts
+	std::vector<Play::Point2D> pending_blast;
 
 	// Cities
 	std::vector<Play::Point2D> city_pos;
 	std::vector<bool> city_alive;
 
-	// Missile bases (Player)
+	// Missile bases
 	std::vector<Play::Point2D> base_pos;
 	std::vector<int> base_missileCount;
-	std::vector<int> base_maxMissiles;
 	std::vector<float> base_timeSinceReload;
 	std::vector<bool> base_alive;
 	std::vector<int> base_health;
-	std::vector<float> base_missileSpeed;
 
-	// Reticle
-	Play::Point2D reticle_pos;
+	// Cached sprite ids
+	int spriteCity;
+	int spriteBase;
+	int spriteRubble;
+
+	// Input
 	bool mouseFired;
 
 	// World and timing
@@ -51,10 +57,29 @@ private:
 	int worldWidth;
 	int worldHeight;
 
-	// Score
+	// Score and state
 	int score;
+	bool gameOver;
 
-	// System
+	// Logic steps
+	void HandleInput();
+	void SpawnHostiles(float elapsedTime);
+	void ReloadBases(float elapsedTime);
+	void UpdateMissiles(float elapsedTime);
+	void ApplyBlastDamage();
+	void UpdateExplosions(float elapsedTime);
+	void CheckGameOver();
+
+	// Drawing steps
+	void DrawGround() const;
+	void DrawCities() const;
+	void DrawBases() const;
+	void DrawMissiles() const;
+	void DrawExplosions() const;
+	void DrawHUD() const;
+
+	// Helpers
+	void LoadSprites();
 	void SpawnHostileMissile();
 	void SpawnMissile(Play::Point2D origin, Play::Point2D target, float speed, Play::Colour color);
 	void RemoveMissile(size_t index, bool awardScore = true);
